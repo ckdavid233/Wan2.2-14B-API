@@ -210,7 +210,8 @@ class WanT2V:
                  guide_scale=5.0,
                  n_prompt="",
                  seed=-1,
-                 offload_model=True):
+                 offload_model=True,
+                 progress_callback=None):
         r"""
         Generates video frames from text prompt using diffusion process.
 
@@ -237,6 +238,8 @@ class WanT2V:
                 Random seed for noise generation. If -1, use random seed.
             offload_model (`bool`, *optional*, defaults to True):
                 If True, offloads models to CPU during generation to save VRAM
+            progress_callback (`callable`, *optional*, defaults to None):
+                Callback function to report generation progress. Called with (current_step, total_steps)
 
         Returns:
             torch.Tensor:
@@ -332,7 +335,11 @@ class WanT2V:
             arg_c = {'context': context, 'seq_len': seq_len}
             arg_null = {'context': context_null, 'seq_len': seq_len}
 
-            for _, t in enumerate(tqdm(timesteps)):
+            for i, t in enumerate(tqdm(timesteps)):
+                # Report progress if callback is provided and this is rank 0
+                if progress_callback is not None and self.rank == 0:
+                    progress_callback(i, len(timesteps))
+                
                 latent_model_input = latents
                 timestep = [t]
 

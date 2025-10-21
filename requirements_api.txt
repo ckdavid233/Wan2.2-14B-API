@@ -1,0 +1,21 @@
+# Wan2.2 T2V API Server Requirements
+# API服务所需的额外依赖包
+
+# Web框架
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+
+# HTTP客户端（用于客户端示例）
+requests>=2.31.0
+
+# 数据验证
+pydantic>=2.5.0
+
+# 异步支持
+asyncio-mqtt>=0.13.0
+
+# 文件处理
+python-multipart>=0.0.6
+
+# 日志
+loguru>=0.7.2

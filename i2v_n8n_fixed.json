@@ -1,0 +1,362 @@
+{
+  "name": "I2V 修复版 - 无像素撕裂",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "5f7a10f9-f3f6-4cee-a119-3da9008602b4",
+      "name": "Start",
+      "type": "n8n-nodes-base.start",
+      "typeVersion": 1,
+      "position": [
+        -2608,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "image_url",
+              "value": "https://pic2.zhimg.com/v2-ecf3d53bc6edee6b9b5488e1e3d16b25_r.jpg"
+            },
+            {
+              "name": "prompt",
+              "value": "猫咪站起来跳了一支舞"
+            },
+            {
+              "name": "size",
+              "value": "1280*720"
+            },
+            {
+              "name": "frame_num",
+              "value": "17"
+            },
+            {
+              "name": "sample_steps",
+              "value": "40"
+            },
+            {
+              "name": "sample_shift",
+              "value": "5.0"
+            },
+            {
+              "name": "sample_guide_scale",
+              "value": "3.5"
+            },
+            {
+              "name": "seed",
+              "value": "-1"
+            },
+            {
+              "name": "sample_solver",
+              "value": "unipc"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "146a285b-bbe0-4a5a-97e6-b7571da07ebd",
+      "name": "Set inputs",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [
+        -2400,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{$json[\"image_url\"]}}",
+        "options": {
+          "response": {},
+          "timeout": 30000
+        }
+      },
+      "id": "b817a47b-29b4-434e-a612-b81f86961b31",
+      "name": "Get image from URL",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        -2160,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://47.107.226.104:32769/generate",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "prompt",
+              "value": "={{ $('Set inputs').item.json.prompt }}"
+            },
+            {
+              "name": "size",
+              "value": "={{ $('Set inputs').item.json.size }}"
+            },
+            {
+              "name": "frame_num",
+              "value": "={{ $('Set inputs').item.json.frame_num }}"
+            },
+            {
+              "name": "sample_steps",
+              "value": "={{ $('Set inputs').item.json.sample_steps }}"
+            },
+            {
+              "name": "sample_shift",
+              "value": "={{ $('Set inputs').item.json.sample_shift }}"
+            },
+            {
+              "name": "sample_guide_scale",
+              "value": "={{ $('Set inputs').item.json.sample_guide_scale }}"
+            },
+            {
+              "name": "seed",
+              "value": "={{ $('Set inputs').item.json.seed }}"
+            },
+            {
+              "name": "sample_solver",
+              "value": "={{ $('Set inputs').item.json.sample_solver }}"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "image",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {
+          "response": {},
+          "timeout": 3600000
+        }
+      },
+      "id": "e1ef6aa7-60c7-41d0-8044-e47b051a6ab5",
+      "name": "Generate",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        -1920,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "task_id",
+              "value": "={{$json[\"task_id\"]}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6cc47519-b57f-4eb9-99f9-cf014f43a79e",
+      "name": "Set task_id",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [
+        -1680,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=http://47.107.226.104:32769/status/{{$json[\"task_id\"]}}",
+        "options": {
+          "response": {},
+          "timeout": 30000
+        }
+      },
+      "id": "106d9b58-99be-4935-a895-1e2e4b507510",
+      "name": "Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        -1200,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "82783808-cfb9-46ef-b8ea-f58efe1e0923",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "completed",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "9b980af1-1a2a-4216-96a2-a1c3c11bc4c5",
+      "name": "IF completed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -960,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=http://47.107.226.104:32769/download/{{$json[\"task_id\"]}}",
+        "options": {
+          "response": {},
+          "timeout": 120000
+        }
+      },
+      "id": "cdc0a1b0-3302-4832-8740-1c320007f33b",
+      "name": "Download",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        -720,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 10,
+        "unit": "seconds"
+      },
+      "id": "d89a3f2d-611b-4cd8-95f2-703158c57e45",
+      "name": "Wait 10s",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1,
+      "position": [
+        -1440,
+        160
+      ],
+      "webhookId": "29e10693-557d-4cc1-907c-7c0e335ae845"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Set inputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set inputs": {
+      "main": [
+        [
+          {
+            "node": "Get image from URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get image from URL": {
+      "main": [
+        [
+          {
+            "node": "Generate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate": {
+      "main": [
+        [
+          {
+            "node": "Set task_id",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set task_id": {
+      "main": [
+        [
+          {
+            "node": "Wait 10s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Status": {
+      "main": [
+        [
+          {
+            "node": "IF completed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF completed?": {
+      "main": [
+        [
+          {
+            "node": "Download",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait 10s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 10s": {
+      "main": [
+        [
+          {
+            "node": "Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "cd85a2c6-f6ff-4201-8e63-5590e302be31",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "bf03b6a9b657035d82cd45b4a095574f4f7aad96811313c299cef8a068c0b863"
+  },
+  "id": "T0qwJkiEdaJY3Z00",
+  "tags": []
+}
